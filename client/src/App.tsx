@@ -147,6 +147,10 @@ export const App: React.FC = () => {
     const saved = window.localStorage.getItem('opening-folio-coords');
     return saved !== 'off';
   });
+  const [premovesEnabled, setPremovesEnabled] = useState<boolean>(() => {
+    const saved = window.localStorage.getItem('opening-folio-premoves');
+    return saved !== 'off';
+  });
   const [muted, setMuted] = useState<boolean>(() => {
     const saved = window.localStorage.getItem('opening-folio-muted');
     return saved === 'true';
@@ -208,6 +212,11 @@ export const App: React.FC = () => {
     document.documentElement.dataset.coords = showCoords ? 'on' : 'off';
     window.localStorage.setItem('opening-folio-coords', showCoords ? 'on' : 'off');
   }, [showCoords]);
+
+  useEffect(() => {
+    document.documentElement.dataset.premoves = premovesEnabled ? 'on' : 'off';
+    window.localStorage.setItem('opening-folio-premoves', premovesEnabled ? 'on' : 'off');
+  }, [premovesEnabled]);
 
   useEffect(() => {
     document.documentElement.dataset.animations = animationsEnabled ? 'on' : 'off';
@@ -366,6 +375,7 @@ export const App: React.FC = () => {
         boardSize={boardSize}
         layoutWidth={layoutWidth}
         showCoords={showCoords}
+        premovesEnabled={premovesEnabled}
         muted={muted}
         animationsEnabled={animationsEnabled}
         engineTier={engineTier}
@@ -379,6 +389,7 @@ export const App: React.FC = () => {
         onSetBoardSize={setBoardSize}
         onSetLayoutWidth={setLayoutWidth}
         onToggleCoords={() => setShowCoords((c) => !c)}
+        onTogglePremoves={() => setPremovesEnabled((p) => !p)}
         onToggleMuted={() => setMuted((m) => !m)}
         onToggleAnimations={() => setAnimationsEnabled((a) => !a)}
         onSetEngineTier={setEngineTier}

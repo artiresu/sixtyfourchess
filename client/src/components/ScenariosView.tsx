@@ -346,6 +346,7 @@ export const ScenariosView: React.FC<ScenariosViewProps> = ({
                     fen={boardFen}
                     orientation={orientation}
                     interactive={!evaluation && !evaluating}
+                    premoveEnabled={!evaluation && !evaluating}
                     allowedColor={activeScenario.side === 'white' ? 'w' : 'b'}
                     arrows={arrows}
                     highlights={highlights}

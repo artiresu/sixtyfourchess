@@ -50,6 +50,7 @@ interface TopBarProps {
   boardSize: BoardSize;
   layoutWidth: LayoutWidth;
   showCoords: boolean;
+  premovesEnabled: boolean;
   muted: boolean;
   animationsEnabled: boolean;
   engineTier: EngineTier;
@@ -63,6 +64,7 @@ interface TopBarProps {
   onSetBoardSize: (size: BoardSize) => void;
   onSetLayoutWidth: (width: LayoutWidth) => void;
   onToggleCoords: () => void;
+  onTogglePremoves: () => void;
   onToggleMuted: () => void;
   onToggleAnimations: () => void;
   onSetEngineTier: (tier: EngineTier) => void;
@@ -83,6 +85,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   boardSize,
   layoutWidth,
   showCoords,
+  premovesEnabled,
   muted,
   animationsEnabled,
   engineTier,
@@ -96,6 +99,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onSetBoardSize,
   onSetLayoutWidth,
   onToggleCoords,
+  onTogglePremoves,
   onToggleMuted,
   onToggleAnimations,
   onSetEngineTier,
@@ -410,6 +414,16 @@ export const TopBar: React.FC<TopBarProps> = ({
                             ))}
                           </div>
                         </div>
+
+                        <label className="switch-row">
+                          <span>Premoves</span>
+                          <input
+                            type="checkbox"
+                            className="toggle-checkbox"
+                            checked={premovesEnabled}
+                            onChange={onTogglePremoves}
+                          />
+                        </label>
 
                         <label className="switch-row">
                           <span>Board coordinates</span>

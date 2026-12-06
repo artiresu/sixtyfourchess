@@ -892,6 +892,7 @@ export const LearnView: React.FC<LearnViewProps> = ({
                 fen={boardFen}
                 orientation={orientation}
                 interactive={Boolean(currentExpectedNode)}
+                premoveEnabled={!isLookingBack && (phase === 'guide' || phase === 'recall' || phase === 'repair')}
                 allowedColor={activeOpening.side === 'white' ? 'w' : 'b'}
                 arrows={arrows}
                 highlights={highlights}

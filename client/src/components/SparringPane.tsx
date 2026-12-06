@@ -258,6 +258,7 @@ export const SparringPane: React.FC<SparringPaneProps> = ({ config, onExit }) =>
               fen={fen}
               orientation={orientation}
               interactive={isPlayerTurn && !botThinking}
+              premoveEnabled={!gameStatus}
               allowedColor={playerColor}
               arrows={hintArrow ? [hintArrow] : []}
               lastMoveUci={lastMoveUci}

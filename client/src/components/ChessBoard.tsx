@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import { ChessPiece, type PieceCode } from '../lib/pieces';
+import { getPremoveTargets } from '../lib/premove';
 
 export interface BoardArrow {
   from: string;
@@ -24,6 +25,7 @@ interface ChessBoardProps {
   fen: string;
   orientation: 'white' | 'black';
   interactive?: boolean;
+  premoveEnabled?: boolean;
   allowedColor?: 'w' | 'b' | 'both';
   arrows?: BoardArrow[];
   highlights?: SquareHighlight[];
@@ -54,6 +56,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
   fen,
   orientation,
   interactive = true,
+  premoveEnabled = false,
   allowedColor = 'both',
   arrows = [],
   highlights = [],
@@ -64,6 +67,16 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
 }) => {
   const boardRef = useRef<HTMLDivElement | null>(null);
   const [selectedSquare, setSelectedSquare] = useState<string | null>(null);
+  const [queuedPremove, setQueuedPremove] = useState<{
+    from: string;
+    to: string;
+    promotion?: 'q' | 'r' | 'b' | 'n';
+    isDesktopMouse: boolean;
+  } | null>(null);
+  const queuedPremoveRef = useRef(queuedPremove);
+  queuedPremoveRef.current = queuedPremove;
+  const onMoveRef = useRef(onMove);
+  onMoveRef.current = onMove;
   const [pendingPromo, setPendingPromo] = useState<{
     from: string;
     to: string;
@@ -73,6 +86,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
   const [userMarks, setUserMarks] = useState<Set<string>>(new Set());
   const [userArrows, setUserArrows] = useState<BoardArrow[]>([]);
   const rightDragStart = useRef<string | null>(null);
+  const rightClickCancelledPremoveRef = useRef<boolean>(false);
   const skipAnimateMoveUciRef = useRef<string | null>(null);
   const prevPiecesRef = useRef<Map<string, PieceCode> | null>(null);
   const prevFenRef = useRef<string>('');
@@ -272,26 +286,130 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
     return null;
   }, [chess, boardPieces]);
 
+  const premovesSettingOn = (): boolean =>
+    typeof document === 'undefined' || document.documentElement.dataset.premoves !== 'off';
+
+  const isPremoveWindow =
+    premoveEnabled &&
+    (allowedColor === 'w' || allowedColor === 'b') &&
+    chess.turn() !== allowedColor &&
+    premovesSettingOn();
+
+  // Clear queued premove when premoves are disabled or the premoved piece disappears during opponent's turn
+  useEffect(() => {
+    if (!premoveEnabled || !premovesSettingOn()) {
+      setQueuedPremove(null);
+      return;
+    }
+    if (queuedPremove && (allowedColor === 'w' || allowedColor === 'b') && chess.turn() !== allowedColor) {
+      const piece = boardPieces.get(queuedPremove.from);
+      if (!piece || piece[0] !== allowedColor) {
+        setQueuedPremove(null);
+      }
+    }
+  }, [premoveEnabled, fen, allowedColor, chess, boardPieces, queuedPremove]);
+
+  // Cancel queued premove on Escape key
+  useEffect(() => {
+    if (!queuedPremove) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setQueuedPremove(null);
+        setSelectedSquare(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [queuedPremove]);
+
+  // Auto-execute queued premove the instant it becomes the player's turn (if legal)
+  useEffect(() => {
+    const pm = queuedPremoveRef.current;
+    if (
+      !pm ||
+      !premoveEnabled ||
+      !interactive ||
+      (allowedColor !== 'w' && allowedColor !== 'b') ||
+      chess.turn() !== allowedColor
+    ) {
+      return;
+    }
+
+    queuedPremoveRef.current = null;
+    setQueuedPremove(null);
+
+    if (!premovesSettingOn()) return;
+
+    const legal = chess.moves({ square: pm.from as Square, verbose: true });
+    const match = legal.find(
+      (m) => m.to === pm.to && (!m.promotion || m.promotion === (pm.promotion ?? 'q'))
+    );
+    if (!match) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      skipAnimateMoveUciRef.current = pm.isDesktopMouse ? `${pm.from}${pm.to}` : null;
+      setSelectedSquare(null);
+      setUserMarks(new Set());
+      setUserArrows([]);
+      onMoveRef.current?.(pm.from, pm.to, match.promotion ? (pm.promotion ?? 'q') : undefined);
+    }, 30);
+
+    return () => window.clearTimeout(timer);
+  }, [fen, interactive, premoveEnabled, allowedColor, chess]);
+
   const canMoveFrom = (sq: string): boolean => {
-    if (!interactive) return false;
     const piece = boardPieces.get(sq);
     if (!piece) return false;
     const pieceColor = piece[0] as 'w' | 'b';
-    if (pieceColor !== chess.turn()) return false;
-    if (allowedColor !== 'both' && pieceColor !== allowedColor) return false;
-    return true;
+    if (interactive && pieceColor === chess.turn()) {
+      if (allowedColor !== 'both' && pieceColor !== allowedColor) return false;
+      return true;
+    }
+    if (isPremoveWindow && pieceColor === allowedColor) {
+      return true;
+    }
+    return false;
   };
 
   const legalTargets = useMemo(() => {
     const source = dragState?.from ?? selectedSquare;
     if (!source || !interactive) return new Map<string, boolean>();
+    const piece = boardPieces.get(source);
+    if (!piece || piece[0] !== chess.turn()) return new Map<string, boolean>();
+    if (allowedColor !== 'both' && piece[0] !== allowedColor) return new Map<string, boolean>();
     const moves = chess.moves({ square: source as Square, verbose: true });
     const map = new Map<string, boolean>();
     for (const m of moves) {
       map.set(m.to, Boolean(m.captured));
     }
     return map;
-  }, [chess, selectedSquare, dragState?.from, interactive]);
+  }, [chess, selectedSquare, dragState?.from, interactive, boardPieces, allowedColor]);
+
+  const premoveTargets = useMemo(() => {
+    const source = dragState?.from ?? selectedSquare;
+    if (!source || !isPremoveWindow) return new Set<string>();
+    const piece = boardPieces.get(source);
+    if (!piece || piece[0] !== allowedColor) return new Set<string>();
+    return getPremoveTargets(piece, source);
+  }, [dragState?.from, selectedSquare, isPremoveWindow, boardPieces, allowedColor]);
+
+  const queuePremove = (from: string, to: string, pointerType: string) => {
+    const piece = boardPieces.get(from);
+    if (!piece) return;
+    const isDesktopMouse =
+      pointerType === 'mouse' && !window.matchMedia('(pointer: coarse)').matches;
+    const isAutoQueenPromo =
+      piece[1] === 'P' && ((piece[0] === 'w' && to[1] === '8') || (piece[0] === 'b' && to[1] === '1'));
+    setQueuedPremove({
+      from,
+      to,
+      promotion: isAutoQueenPromo ? 'q' : undefined,
+      isDesktopMouse,
+    });
+    setSelectedSquare(null);
+  };
 
   const attemptMove = (from: string, to: string, pointerType: string) => {
     if (!onMove || !interactive) return;
@@ -362,6 +480,10 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
           attemptMove(fromSq, targetSquare, e.pointerType);
           return;
         }
+        if (premoveTargets.has(targetSquare)) {
+          queuePremove(fromSq, targetSquare, e.pointerType);
+          return;
+        }
       }
       if (!wasDrag) {
         setSelectedSquare(wasAlreadySelected ? null : fromSq);
@@ -376,11 +498,19 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerup', handlePointerUp);
     };
-  }, [dragState, legalTargets, orientation]);
+  }, [dragState, legalTargets, premoveTargets, orientation]);
 
   const handleSquarePointerDown = (sq: string, e: React.PointerEvent) => {
     if (e.button === 2) {
       e.preventDefault();
+      if (queuedPremove) {
+        setQueuedPremove(null);
+        setSelectedSquare(null);
+        rightClickCancelledPremoveRef.current = true;
+        rightDragStart.current = null;
+        return;
+      }
+      rightClickCancelledPremoveRef.current = false;
       rightDragStart.current = sq;
       return;
     }
@@ -393,6 +523,12 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
     // If a piece is already selected and user clicks a legal target, execute move immediately
     if (selectedSquare && selectedSquare !== sq && legalTargets.has(sq)) {
       attemptMove(selectedSquare, sq, e.pointerType);
+      return;
+    }
+
+    // If a piece is already selected during opponent's turn and user clicks a premove target, queue premove
+    if (selectedSquare && selectedSquare !== sq && premoveTargets.has(sq)) {
+      queuePremove(selectedSquare, sq, e.pointerType);
       return;
     }
 
@@ -411,28 +547,35 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
         wasAlreadySelected,
       });
     } else {
+      if (queuedPremove) setQueuedPremove(null);
       setSelectedSquare(null);
     }
   };
 
   const handleSquarePointerUp = (sq: string, e: React.PointerEvent) => {
-    if (e.button === 2 && rightDragStart.current) {
-      e.preventDefault();
-      const startSq = rightDragStart.current;
-      rightDragStart.current = null;
-      if (startSq === sq) {
-        setUserMarks((prev) => {
-          const next = new Set(prev);
-          if (next.has(sq)) next.delete(sq);
-          else next.add(sq);
-          return next;
-        });
-      } else {
-        setUserArrows((prev) => {
-          const exists = prev.some((a) => a.from === startSq && a.to === sq);
-          if (exists) return prev.filter((a) => !(a.from === startSq && a.to === sq));
-          return [...prev, { from: startSq, to: sq, kind: 'user' }];
-        });
+    if (e.button === 2) {
+      if (rightClickCancelledPremoveRef.current) {
+        rightClickCancelledPremoveRef.current = false;
+        return;
+      }
+      if (rightDragStart.current) {
+        e.preventDefault();
+        const startSq = rightDragStart.current;
+        rightDragStart.current = null;
+        if (startSq === sq) {
+          setUserMarks((prev) => {
+            const next = new Set(prev);
+            if (next.has(sq)) next.delete(sq);
+            else next.add(sq);
+            return next;
+          });
+        } else {
+          setUserArrows((prev) => {
+            const exists = prev.some((a) => a.from === startSq && a.to === sq);
+            if (exists) return prev.filter((a) => !(a.from === startSq && a.to === sq));
+            return [...prev, { from: startSq, to: sq, kind: 'user' }];
+          });
+        }
       }
     }
   };
@@ -472,6 +615,9 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
             const isDraggedSource = dragState?.from === sq && dragState.moved;
             const isLegalTarget = legalTargets.has(sq);
             const isLegalCapture = legalTargets.get(sq) === true;
+            const isPremoveTarget = premoveTargets.has(sq);
+            const isQueuedPremoveSq =
+              queuedPremove !== null && (queuedPremove.from === sq || queuedPremove.to === sq);
             const hlKind = highlightMap.get(sq);
             const isChecked = checkedKingSquare === sq;
             const isUserMarked = userMarks.has(sq);
@@ -481,9 +627,10 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
               isLight ? 'board-square--light' : 'board-square--dark',
               hlKind ? `board-square--${hlKind}` : '',
               isSelected ? 'board-square--selected' : '',
+              isQueuedPremoveSq ? 'board-square--premove' : '',
               isChecked ? 'board-square--check' : '',
               isUserMarked ? 'board-square--user-mark' : '',
-              canMoveFrom(sq) || isLegalTarget ? 'board-square--interactive' : '',
+              canMoveFrom(sq) || isLegalTarget || isPremoveTarget ? 'board-square--interactive' : '',
             ]
               .filter(Boolean)
               .join(' ');
@@ -522,6 +669,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
 
                 {isLegalTarget && !isLegalCapture && <span className="board-legal-dot" />}
                 {isLegalTarget && isLegalCapture && <span className="board-legal-ring" />}
+                {!isLegalTarget && isPremoveTarget && <span className="board-premove-dot" />}
 
                 {piece && (
                   <div

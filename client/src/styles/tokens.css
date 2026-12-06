@@ -52,6 +52,8 @@
   --board-correct: rgba(28, 102, 64, 0.48);
   --board-concept: rgba(37, 79, 115, 0.34);
   --board-check: rgba(186, 44, 44, 0.65);
+  --board-premove: rgba(204, 62, 62, 0.44);
+  --board-premove-dot: rgba(176, 42, 42, 0.36);
 
   /* Study Activity Heatmap */
   --activity-0: #EAE3D5;
@@ -237,6 +239,8 @@
   --board-coord-dark: #EAE2D3;
   --board-frame: #2E2922;
   --board-concept: rgba(120, 174, 219, 0.36);
+  --board-premove: rgba(224, 92, 92, 0.46);
+  --board-premove-dot: rgba(232, 112, 112, 0.42);
 
   --eval-white: #EAE4D8;
   --eval-black: #1E1C19;

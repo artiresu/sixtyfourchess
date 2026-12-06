@@ -1025,6 +1025,7 @@ export const TrainerView: React.FC<TrainerViewProps> = ({
                 fen={activeFen}
                 orientation={orientation}
                 interactive={!checkingMove && !isLookingBack && (!cardCompleted || Boolean(surprise?.active && !surprise.answered))}
+                premoveEnabled={!isLookingBack && (!cardCompleted || Boolean(surprise?.active && !surprise.answered))}
                 allowedColor={currentCard.openingSide === 'white' ? 'w' : 'b'}
                 arrows={arrows}
                 highlights={highlights}
