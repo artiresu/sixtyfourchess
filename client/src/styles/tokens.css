@@ -1,0 +1,504 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: Editorial Chess Club (custom) · signature: live tournament study board & mastery ledger · v2.1.0 */
+/* critique: Multi-theme Editorial Chess Club token system (6 app themes, 6 boards, 3 piece finishes, typography/corner/size tokens) with zero literal colors past tokens */
+
+:root {
+  /* Fonts */
+  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Editorial Chess Club — Parchment (Default Light) */
+  --color-paper: #F5F1E8;
+  --color-surface: #FCFBF7;
+  --color-surface-2: #ECE5D8;
+  --color-surface-3: #E2D9C7;
+
+  /* Ink & Borders */
+  --color-ink: #1D1A16;
+  --color-ink-2: #443E36;
+  --color-ink-muted: #655D52;
+  --color-border: #D6CCBA;
+  --color-border-strong: #B8AA93;
+
+  /* Tournament Baize & Walnut Accents */
+  --color-accent: #184532;
+  --color-accent-hover: #113425;
+  --color-accent-soft: #E4F1EA;
+  --color-accent-ink: #FCFBF7;
+  --color-focus: #184532;
+
+  --color-walnut: #6B442A;
+  --color-walnut-soft: #F1E5DA;
+
+  /* Semantic Feedback */
+  --color-correct: #1C6640;
+  --color-correct-soft: #E0F1E7;
+  --color-warning: #8F5211;
+  --color-warning-soft: #F8ECD9;
+  --color-error: #9B2828;
+  --color-error-soft: #F8E4E4;
+  --color-info: #254F73;
+  --color-info-soft: #E4EEF6;
+
+  /* Chessboard — Classic Club Baize */
+  --board-light: #EFE6D5;
+  --board-dark: #6D8B74;
+  --board-coord-light: #526B58;
+  --board-coord-dark: #F4EDE0;
+  --board-selected: rgba(212, 165, 58, 0.58);
+  --board-last-move: rgba(212, 178, 76, 0.42);
+  --board-hint: rgba(224, 152, 28, 0.64);
+  --board-wrong: rgba(176, 46, 46, 0.56);
+  --board-correct: rgba(28, 102, 64, 0.48);
+  --board-concept: rgba(37, 79, 115, 0.34);
+  --board-check: rgba(186, 44, 44, 0.65);
+
+  /* Study Activity Heatmap */
+  --activity-0: #EAE3D5;
+  --activity-1: #C2DEC9;
+  --activity-2: #6DA885;
+  --activity-3: #184532;
+  --board-user-mark: rgba(155, 40, 40, 0.45);
+  --board-legal-dot: rgba(29, 26, 22, 0.24);
+  --board-frame: #3D352B;
+
+  /* Board Arrows */
+  --arrow-best: rgba(28, 102, 64, 0.84);
+  --arrow-hint: rgba(169, 107, 25, 0.84);
+  --arrow-mistake: rgba(168, 42, 42, 0.84);
+  --arrow-user: rgba(37, 79, 115, 0.78);
+
+  /* Eval Bar */
+  --eval-white: #F7F4EC;
+  --eval-black: #2B2824;
+  --eval-white-text: #1D1A16;
+  --eval-black-text: #F5F1E8;
+
+  /* Game Review Move Classifications */
+  --cls-brilliant: #117A80;
+  --cls-brilliant-soft: #DCF2F3;
+  --cls-great: #255D90;
+  --cls-great-soft: #E2EEF9;
+  --cls-best: #1E6D43;
+  --cls-best-soft: #DFF1E7;
+  --cls-excellent: #3A7D4C;
+  --cls-excellent-soft: #E6F3E9;
+  --cls-good: #5A7358;
+  --cls-good-soft: #EBF0EA;
+  --cls-book: #734A2C;
+  --cls-book-soft: #F2E7DC;
+  --cls-inaccuracy: #A1640E;
+  --cls-inaccuracy-soft: #FBF0DA;
+  --cls-mistake: #B54D14;
+  --cls-mistake-soft: #FAE8DD;
+  --cls-miss: #A63333;
+  --cls-miss-soft: #F9E3E3;
+  --cls-blunder: #991D1D;
+  --cls-blunder-soft: #F7DADA;
+  --cls-badge-ink: #FCFBF7;
+
+  /* Staunton SVG Piece Tokens */
+  --piece-white-fill: #FBF8F1;
+  --piece-white-stroke: #1F1C18;
+  --piece-black-fill: #26231F;
+  --piece-black-stroke: #141210;
+  --piece-black-detail: #E7DFD2;
+
+  /* Theme & Board Swatch Preview Tokens */
+  --swatch-light-bg: #F5F1E8;
+  --swatch-light-accent: #184532;
+  --swatch-ivory-bg: #F7F8FA;
+  --swatch-ivory-accent: #1D426B;
+  --swatch-rose-bg: #F8F1F2;
+  --swatch-rose-accent: #7A2740;
+  --swatch-dark-bg: #181613;
+  --swatch-dark-accent: #66BE91;
+  --swatch-midnight-bg: #101620;
+  --swatch-midnight-accent: #62A9F0;
+  --swatch-forest-bg: #101B16;
+  --swatch-forest-accent: #5CC48B;
+
+  --swatch-baize-l: #EFE6D5;
+  --swatch-baize-d: #6D8B74;
+  --swatch-walnut-l: #F0DFC4;
+  --swatch-walnut-d: #9B6E4C;
+  --swatch-slate-l: #E4E7EB;
+  --swatch-slate-d: #6D7B8A;
+  --swatch-tournament-l: #EEEED2;
+  --swatch-tournament-d: #769656;
+  --swatch-ocean-l: #DEE3E6;
+  --swatch-ocean-d: #6686A1;
+  --swatch-mahogany-l: #F2DEC8;
+  --swatch-mahogany-d: #8C4B3E;
+
+  /* Type Scale (App Fixed 1.15 ratio) */
+  --text-xs: 0.78rem;
+  --text-sm: 0.88rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.35rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.35rem;
+
+  /* Radii & Layout Sizing */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --container-max: 1560px;
+  --board-col-max: clamp(460px, min(72vh, 56vw), 720px);
+  --board-nested-max: clamp(420px, min(68vh, 48vw), 640px);
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(29, 26, 22, 0.06);
+  --shadow-md: 0 6px 20px rgba(29, 26, 22, 0.1);
+  --shadow-board: 0 10px 30px rgba(29, 26, 22, 0.14);
+
+  /* Motion */
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ===== LIGHT THEME VARIANTS ===== */
+
+[data-theme='ivory'] {
+  --color-paper: #F3F6FA;
+  --color-surface: #FAFCFE;
+  --color-surface-2: #EBF0F5;
+  --color-surface-3: #DFE6EE;
+
+  --color-ink: #161C24;
+  --color-ink-2: #3A4452;
+  --color-ink-muted: #5C6776;
+  --color-border: #CFD8E3;
+  --color-border-strong: #AAB7C7;
+
+  --color-accent: #1D426B;
+  --color-accent-hover: #153252;
+  --color-accent-soft: #E5EFF9;
+  --color-accent-ink: #FAFCFE;
+  --color-focus: #1D426B;
+
+  --color-walnut: #7B5028;
+  --color-walnut-soft: #F5EBE0;
+
+  --activity-0: #E8EDF3;
+  --activity-1: #C2D7EC;
+  --activity-2: #6B9ED1;
+  --activity-3: #1D426B;
+  --board-frame: #2E3845;
+}
+
+[data-theme='rose'] {
+  --color-paper: #F7F0F1;
+  --color-surface: #FDFAFA;
+  --color-surface-2: #EFE4E6;
+  --color-surface-3: #E4D5D8;
+
+  --color-ink: #24181B;
+  --color-ink-2: #4D3B40;
+  --color-ink-muted: #6E5A60;
+  --color-border: #DAC6CA;
+  --color-border-strong: #BE9FA6;
+
+  --color-accent: #7A2740;
+  --color-accent-hover: #5E1C30;
+  --color-accent-soft: #F6E3E8;
+  --color-accent-ink: #FDFAFA;
+  --color-focus: #7A2740;
+
+  --color-walnut: #7C4E32;
+  --color-walnut-soft: #F4E7DF;
+
+  --activity-0: #EDE2E4;
+  --activity-1: #DFBAC3;
+  --activity-2: #B3697E;
+  --activity-3: #7A2740;
+  --board-frame: #442C32;
+}
+
+/* ===== SHARED DARK SEMANTIC TOKENS ===== */
+
+[data-theme='dark'],
+[data-theme='midnight'],
+[data-theme='forest'] {
+  --color-correct: #56B180;
+  --color-correct-soft: #1B3326;
+  --color-warning: #E0A24D;
+  --color-warning-soft: #362918;
+  --color-error: #E06C6C;
+  --color-error-soft: #381F1F;
+  --color-info: #78AEDB;
+  --color-info-soft: #1C2C3A;
+
+  --board-light: #DDD3C0;
+  --board-dark: #5C7762;
+  --board-coord-light: #455B4A;
+  --board-coord-dark: #EAE2D3;
+  --board-frame: #2E2922;
+  --board-concept: rgba(120, 174, 219, 0.36);
+
+  --eval-white: #EAE4D8;
+  --eval-black: #1E1C19;
+  --eval-white-text: #181614;
+  --eval-black-text: #EAE4D8;
+
+  /* Game Review Move Classifications (Dark) */
+  --cls-brilliant: #3EC2C9;
+  --cls-brilliant-soft: #133235;
+  --cls-great: #6CA8E2;
+  --cls-great-soft: #1A2C3E;
+  --cls-best: #52B87E;
+  --cls-best-soft: #163022;
+  --cls-excellent: #72BC85;
+  --cls-excellent-soft: #1B3022;
+  --cls-good: #94AE8F;
+  --cls-good-soft: #232B22;
+  --cls-book: #CE9467;
+  --cls-book-soft: #312319;
+  --cls-inaccuracy: #E6B155;
+  --cls-inaccuracy-soft: #372A15;
+  --cls-mistake: #E7874F;
+  --cls-mistake-soft: #382317;
+  --cls-miss: #E27171;
+  --cls-miss-soft: #381E1E;
+  --cls-blunder: #E85D5D;
+  --cls-blunder-soft: #3E1A1A;
+  --cls-badge-ink: #121110;
+
+  --piece-white-fill: #F5F0E6;
+  --piece-white-stroke: #191714;
+  --piece-black-fill: #24211D;
+  --piece-black-stroke: #0D0C0A;
+  --piece-black-detail: #DDD4C5;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.44);
+  --shadow-board: 0 14px 36px rgba(0, 0, 0, 0.52);
+}
+
+/* Dark Study (Warm Espresso) */
+[data-theme='dark'] {
+  --color-paper: #141311;
+  --color-surface: #1C1A17;
+  --color-surface-2: #25221E;
+  --color-surface-3: #302C26;
+
+  --color-ink: #F2EDE4;
+  --color-ink-2: #CCC4B6;
+  --color-ink-muted: #9F9688;
+  --color-border: #36312A;
+  --color-border-strong: #4D463C;
+
+  --color-accent: #66BE91;
+  --color-accent-hover: #79CCA1;
+  --color-accent-soft: #172B21;
+  --color-accent-ink: #101512;
+  --color-focus: #79CCA1;
+
+  --color-walnut: #C88C61;
+  --color-walnut-soft: #31251D;
+
+  --activity-0: #292520;
+  --activity-1: #214030;
+  --activity-2: #387556;
+  --activity-3: #66BE91;
+}
+
+/* Midnight (Obsidian Slate & Glacier Blue) */
+[data-theme='midnight'] {
+  --color-paper: #0E131B;
+  --color-surface: #151C27;
+  --color-surface-2: #1D2634;
+  --color-surface-3: #273244;
+
+  --color-ink: #EDF2F8;
+  --color-ink-2: #C2CDD9;
+  --color-ink-muted: #91A0B4;
+  --color-border: #2A3648;
+  --color-border-strong: #3E4E66;
+
+  --color-accent: #62A9F0;
+  --color-accent-hover: #7CB9F5;
+  --color-accent-soft: #16293D;
+  --color-accent-ink: #0B121B;
+  --color-focus: #7CB9F5;
+
+  --color-walnut: #D19F66;
+  --color-walnut-soft: #2E251B;
+
+  --activity-0: #1D2634;
+  --activity-1: #1C3957;
+  --activity-2: #356BA1;
+  --activity-3: #62A9F0;
+  --board-frame: #253041;
+  --eval-black: #131A24;
+  --eval-white: #E8EEF5;
+}
+
+/* Forest Club (Deep Pine & Brass) */
+[data-theme='forest'] {
+  --color-paper: #0E1814;
+  --color-surface: #14221C;
+  --color-surface-2: #1C2E26;
+  --color-surface-3: #253B31;
+
+  --color-ink: #ECF3EE;
+  --color-ink-2: #C0CFC6;
+  --color-ink-muted: #8FA398;
+  --color-border: #294035;
+  --color-border-strong: #3C594B;
+
+  --color-accent: #5CC48B;
+  --color-accent-hover: #74D29E;
+  --color-accent-soft: #153124;
+  --color-accent-ink: #0B1611;
+  --color-focus: #74D29E;
+
+  --color-walnut: #D4AC63;
+  --color-walnut-soft: #302918;
+
+  --activity-0: #1D2E27;
+  --activity-1: #1F4735;
+  --activity-2: #367D5C;
+  --activity-3: #5CC48B;
+  --board-frame: #23382E;
+  --eval-black: #12201A;
+  --eval-white: #E8EFEA;
+}
+
+/* ===== BOARD SURFACES (LIGHT) ===== */
+
+[data-board='walnut'] {
+  --board-light: #F0DFC4;
+  --board-dark: #9B6E4C;
+  --board-coord-light: #764F33;
+  --board-coord-dark: #F7ECDA;
+}
+
+[data-board='slate'] {
+  --board-light: #E4E7EB;
+  --board-dark: #6D7B8A;
+  --board-coord-light: #4D5966;
+  --board-coord-dark: #EEF1F4;
+}
+
+[data-board='tournament'] {
+  --board-light: #EEEED2;
+  --board-dark: #769656;
+  --board-coord-light: #55703C;
+  --board-coord-dark: #F4F4DF;
+}
+
+[data-board='ocean'] {
+  --board-light: #DEE3E6;
+  --board-dark: #6686A1;
+  --board-coord-light: #47647D;
+  --board-coord-dark: #EDF2F6;
+}
+
+[data-board='mahogany'] {
+  --board-light: #F2DEC8;
+  --board-dark: #8C4B3E;
+  --board-coord-light: #6B3429;
+  --board-coord-dark: #F7E9DB;
+}
+
+/* ===== BOARD SURFACES (DARK MODE CALIBRATION) ===== */
+
+[data-theme='dark'][data-board='walnut'],
+[data-theme='midnight'][data-board='walnut'],
+[data-theme='forest'][data-board='walnut'] {
+  --board-light: #DFCEB4;
+  --board-dark: #885E3F;
+  --board-coord-light: #64422B;
+  --board-coord-dark: #EFE2CE;
+}
+
+[data-theme='dark'][data-board='slate'],
+[data-theme='midnight'][data-board='slate'],
+[data-theme='forest'][data-board='slate'] {
+  --board-light: #D5DBE1;
+  --board-dark: #5B6978;
+  --board-coord-light: #3E4854;
+  --board-coord-dark: #E3E8EC;
+}
+
+[data-theme='dark'][data-board='tournament'],
+[data-theme='midnight'][data-board='tournament'],
+[data-theme='forest'][data-board='tournament'] {
+  --board-light: #DCDCC0;
+  --board-dark: #658348;
+  --board-coord-light: #486131;
+  --board-coord-dark: #EAEAD4;
+}
+
+[data-theme='dark'][data-board='ocean'],
+[data-theme='midnight'][data-board='ocean'],
+[data-theme='forest'][data-board='ocean'] {
+  --board-light: #D2DAE0;
+  --board-dark: #55738D;
+  --board-coord-light: #3A5267;
+  --board-coord-dark: #E4EBF0;
+}
+
+[data-theme='dark'][data-board='mahogany'],
+[data-theme='midnight'][data-board='mahogany'],
+[data-theme='forest'][data-board='mahogany'] {
+  --board-light: #E2CCB4;
+  --board-dark: #7A3F34;
+  --board-coord-light: #5A2B22;
+  --board-coord-dark: #F0DFCE;
+}
+
+/* ===== PIECE FINISHES ===== */
+
+[data-pieces='contrast'] {
+  --piece-white-fill: #F9FAFB;
+  --piece-white-stroke: #111111;
+  --piece-black-fill: #151515;
+  --piece-black-stroke: #050505;
+  --piece-black-detail: #F2F2F2;
+}
+
+[data-pieces='woodcut'] {
+  --piece-white-fill: #F4E2BE;
+  --piece-white-stroke: #3B2416;
+  --piece-black-fill: #4A291C;
+  --piece-black-stroke: #24120B;
+  --piece-black-detail: #EBD2AD;
+}
+
+/* ===== UI DESIGN PREFERENCES ===== */
+
+[data-font='modern'] {
+  --font-display: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+[data-corners='sharp'] {
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+}
+
+[data-board-size='compact'] {
+  --board-col-max: clamp(380px, min(58vh, 46vw), 520px);
+  --board-nested-max: clamp(340px, min(54vh, 40vw), 460px);
+}
+
+[data-board-size='large'] {
+  --board-col-max: clamp(540px, min(80vh, 62vw), 860px);
+  --board-nested-max: clamp(480px, min(74vh, 54vw), 740px);
+}
+
+[data-layout-width='focused'] {
+  --container-max: 1320px;
+}
+
+[data-layout-width='wide'] {
+  --container-max: 1560px;
+}
+
+[data-layout-width='full'] {
+  --container-max: 100%;
+}

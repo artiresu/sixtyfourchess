@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: sixtyfour
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SQLITE_DB_PATH
+        value: /data/sixtyfour.sqlite
+    # Optional: If you later upgrade to plan: starter ($7/mo), uncomment below for persistent SQLite storage:
+    # disk:
+    #   name: sixtyfour-data
+    #   mountPath: /data
+    #   sizeGB: 1

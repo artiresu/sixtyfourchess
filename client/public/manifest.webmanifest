@@ -1,0 +1,17 @@
+{
+  "name": "SixtyFour — Chess Openings & Game Analysis",
+  "short_name": "SixtyFour",
+  "description": "Guided chess opening courses, spaced-repetition recall, free Stockfish 18 Chess.com/Lichess game review, and live analysis board.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F1E8",
+  "theme_color": "#184532",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

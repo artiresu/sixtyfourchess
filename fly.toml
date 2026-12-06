@@ -1,0 +1,21 @@
+app = "sixtyfour-chess"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "3001"
+  SQLITE_DB_PATH = "/data/sixtyfour.sqlite"
+
+[http_service]
+  internal_port = 3001
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[mounts]]
+  source = "sixtyfour_data"
+  destination = "/data"
